@@ -1,0 +1,162 @@
+
+1. Create the project directory 
+
+On your Ubuntu machine or EC2 instance: 
+
+mkdir docker-flask-app
+cd docker-flask-app
+
+
+Create the following files: 
+
+docker-flask-app/
+├── app.py
+├── requirements.txt
+└── Dockerfile
+
+
+2. Create the Python application
+Create app.py:
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "<h1>Hello from Docker!</h1><p>My first Dockerized application.</p>"
+
+@app.route("/about")
+def about():
+    return "<h1>About</h1><p>This application is running inside a Docker container.</p>"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
+
+
+3. Create requirements.txt 
+
+Flask
+4. Create the Dockerfile 
+Create a file named exactly Dockerfile 
+
+
+# Base image
+FROM python:3.12-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy dependency file
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY app.py .
+
+# Application port
+EXPOSE 5000
+
+# Start the application
+CMD ["python3", "app.py"]
+
+
+Dockerfile explanation
+Instruction
+Purpose
+FROM
+Uses Python 3.12 as the base image
+WORKDIR
+Creates and sets /app as the working directory
+COPY
+Copies application files into the image
+RUN
+Installs Flask during image building
+EXPOSE
+Documents that the application listens on port 5000
+CMD
+Starts the Python application when the container runs
+
+
+
+5. Build the Docker image
+Run this command from the project directory:
+
+docker build -t flask-web-app:v1 .
+
+Explanation:
+docker build builds an image.
+-t assigns a name and tag.
+flask-web-app is the image name.
+v1 is the image tag.
+. represents the current directory as the build context.
+
+Check the image: 
+
+docker images
+
+You should see an image named flask-web-app. 
+
+6. Run the Docker container 
+
+docker run -d --name flask-container -p 8080:5000 flask-web-app:v1
+
+Port mapping: host port 8080 → container port 5000
+Explanation:
+-d runs the container in the background.
+--name assigns a container name.
+-p 8080:5000 maps port 8080 on your machine to port 5000 inside the container.
+flask-web-app:v1 is the image used to create the container.
+
+Check the running container: 
+
+docker ps
+
+
+Check application logs: 
+
+docker logs flask-container
+
+7. Access the application through a browser 
+
+If Docker is running on your local machine:
+http://localhost:8080
+About page:
+http://localhost:8080/about
+
+If Docker is running on an AWS EC2 instance, access it using: 
+
+http://<EC2-PUBLIC-IP>:8080
+
+
+8. Useful troubleshooting commands 
+
+# Check container status
+docker ps -a
+
+# View logs
+docker logs flask-container
+
+# Enter the container
+docker exec -it flask-container bash
+
+# Stop the container
+docker stop flask-container
+
+# Remove the container
+docker rm flask-container
+
+# Remove the image
+docker rmi flask-web-app:v1
+
+
+
+Final workflow
+Write Python application (app.py)
+Define dependencies (requirements.txt)
+Create Dockerfile
+Build image (docker build)
+Run container (docker run)
+Publish port (-p 8080:5000)
+Access application from browser
