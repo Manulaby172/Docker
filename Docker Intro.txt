@@ -1,0 +1,90 @@
+Docker ---
+
+Docker is Open-Source Contenarization platform.
+Allows Developers and Devos Engineers to Package an application, along with its dependencies, libraries, configraution files, runtime environments into a standarides unit called container.
+The main puprpsoe is to ensure that an application runs consistently across different env's.
+
+
+Component-------------Explanation
+
+Docker Client---------The interface used to execute Docker commands
+Docker Daemon---------The background service responsible for managing Docker objects
+Docker Image----------A template used to create containers
+Docker Container------A running or stopped instance of an image
+Docker Registry-------A repository used to store and distribute Docker images
+Docker Hub------------A public registry where Docker images can be downloaded or uploaded
+
+Docker vs Virtual Machines 
+
+Important: Docker containers are not virtual machines. They use operating-system-level virtualization. On Linux, containers share the host's Linux kernel while remaining isolated using technologies such as namespaces and cgroups. 
+
+Docker example 
+
+
+
+Suppose you want to run an Nginx web server without installing Nginx directly on your Ubuntu machine. 
+
+
+# Download the Nginx image and run a container
+docker run -d -p 8080:80 --name my-nginx nginx
+
+Explanation:
+docker run – Creates and starts a container.
+-d – Runs the container in the background.
+-p 8080:80 – Maps host port 8080 to container port 80.
+--name my-nginx – Assigns a name to the container.
+nginx – The Docker image used to create the container.
+
+Useful commands:
+docker ps                 # Running containers
+docker ps -a              # All containers
+docker images              # Local images
+docker logs my-nginx      # Container logs
+docker exec -it my-nginx bash  # Enter container
+docker stop my-nginx      # Stop container
+docker rm my-nginx        # Remove container
+docker rmi nginx:latest    # Remove image
+
+
+Docker Skeleton:
+
+
+# 1. Select the base image
+FROM ubuntu:24.04
+
+# 2. Add metadata
+LABEL maintainer="CloudProClasses"
+LABEL description="Sample Docker application"
+
+# 3. Set environment variables
+ENV APP_HOME=/app
+
+# 4. Set the working directory
+WORKDIR $APP_HOME
+
+# 5. Update packages and install dependencies
+RUN apt-get update && \
+    apt-get install -y nginx && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# 6. Copy application files
+COPY . .
+
+# 7. Expose the application port
+EXPOSE 80
+
+# 8. Define the default command
+CMD ["nginx", "-g", "daemon off;"]
+
+
+FROM
+RUN
+COPY
+WORKDIR
+ENV
+LABEL
+
+Dockerfile instructions in two categories:
+Build-time instructions: FROM, ARG, WORKDIR, COPY, RUN, LABEL
+Runtime-related instructions: ENV, EXPOSE, USER, HEALTHCHECK, ENTRYPOINT, CMD
