@@ -1,0 +1,37 @@
+Docker volumes
+
+A Docker volume is storage managed directly by the Docker daemon inside Docker's own storage area on the host (typically under /var/lib/docker/volumes/ on Linux).
+Lifecycle: Outlives individual containers and is not deleted automatically when a container is removed (docker rm).
+Best for: Databases, persistent application state, and data that must survive container replacements or move across hosts via volume drivers.
+Key advantage: Docker abstracts away host directory paths, handles initialization from image contents when mounting into a new volume, and avoids hardcoding host paths.
+
+
+Bind Mounts
+
+A bind mount maps a specific file or directory from the host filesystem directly into a path inside the container.
+Lifecycle: Tied directly to the host path you specify; if the host file or directory changes, the container sees it immediately (and vice versa).
+Best for: Local development workflows where you edit source code on your machine and want a running container or dev server to see changes right away, or injecting host config files.
+Key trade-off: Couples the container to exact host paths and permissions, which can behave differently across operating systems or host setups.
+Creating an nginx container with volumes for document root
+
+Creating an nginx container with volumes for document root
+
+Dockerfile:
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+VOLUME ["/usr/share/nginx/html"]
+
+[index.html
+<h1>Initial page from image</h1> 
+<p>Served from /usr/share/nginx/html</p>]
+
+docker build -t web-docroot-demo:v1 .
+docker volume create html-vol
+docker run -d --name web-1 -p 8080:80 -v html-vol:/usr/share/nginx/html web-docroot-demo:v1
+docker exec web-1 sh -c 'echo "<h1>Updated page stored in volume</h1>" > /usr/share/nginx/html/index.html'
+curl http://localhost:8080 
+docker rm -f web-1
+
+
+
+
