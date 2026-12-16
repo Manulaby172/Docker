@@ -1,0 +1,46 @@
+Docker Networking
+
+Core Network Drivers
+
+Bridge (bridge). The default driver for standalone containers. It creates an internal private network on a single host and uses Network Address Translation (NAT) to reach the outside world.
+
+Default bridge vs. User-defined bridge: Containers on the default bridge can only talk to each other via IP address, whereas user-defined bridge networks provide automatic DNS resolution so containers can reach each other by container name.
+
+Host (host). Removes network isolation between the container and the Docker host. The container shares the host's IP address and networking stack directly without needing port mapping (-p), which maximizes performance. (Note: Only supported on Linux hosts). 
+
+docker run -d --name nginx-host --network host nginx
+
+None (none). Completely disables networking for the container. It leaves only a local loopback interface (lo), preventing any inbound or outbound traffic.
+
+Overlay (overlay). Connects multiple Docker daemons together across different physical or virtual machines. Primarily used by Docker Swarm services to allow containers on separate hosts to communicate securely over encrypted virtual tunnels.
+
+
+
+Create a custom Docker network
+docker network create --driver bridge my-network
+docker network ls
+docker network inspect my-network
+What did we do?
+We created an isolated virtual network on the Docker host. Containers connected to this network can communicate with each other.
+docker run -d --name web1 --network my-network -p 8080:80 nginx
+docker run -d --name web2 --network my-network nginx
+docker exec web1 curl http://web2
+Now disconnect web2 from the network:
+docker network disconnect my-network web2
+docker exec web1 curl http://web2
+Reconnect it:
+docker network connect my-network web2
+
+Useful networking commands
+
+Command -- Purpose
+docker network ls -- List Docker networks
+docker network create my-network -- Create network
+docker network inspect my-network -- Inspect network
+docker network connect -- Connect container
+docker network disconnect -- Disconnect container
+docker network rm -- Remove network
+docker inspect web1 -- Inspect container networking details
+
+
+
